@@ -117,6 +117,11 @@ html{overflow-x:clip}   /* a tossed card flies past the screen edge: no sideways
 -webkit-user-select:none;
   transition:transform .5s cubic-bezier(.2,.8,.2,1);transform-origin:50% 60%}
 .pile:focus{outline:none}
+/* hover (mouse only): the top card tilts toward the pointer and a soft light follows it across the card */
+.pile .gloss{position:absolute;inset:0;z-index:10;border-radius:20px;pointer-events:none;opacity:0;transition:opacity .3s;transform-origin:50% 60%;
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.16),rgba(255,255,255,.05) 32%,rgba(255,255,255,0) 58%);mix-blend-mode:screen}
+.pile.hover .gloss{opacity:1}
+.pile.hover img[data-p="0"]{transition-duration:.18s}
 .pile:focus-visible img[data-p="0"]{border-color:#FFD84D}   /* keyboard focus: the top card's border turns yellow */
 @media (prefers-reduced-motion:reduce){.pile img{transition:none}}
 /* phones keep the tower of pills; laptops get the pile of cards */
@@ -463,18 +468,30 @@ footer a{color:inherit}
     if (busy) return;
     const front = imgs[top];
     if (still.matches) { top = (top + 1) % n; place(); return; }
-    busy = true; front.style.transition = "none";
+    busy = true; front.style.transition = "none"; pile.classList.remove("hover");
     // out: eases to a stop well clear of the pile, a touch smaller; it goes under there, while still; back: eases in under
     // the rest. Each leg has its own curve, so the turn is a pause, not a bounce.
     const OUT = .42, DUR = 760;
     const tuck = front.animate([
-      {transform: at(0), easing: "cubic-bezier(.3,.6,.35,1)"},
+      {transform: front.style.transform || at(0), easing: "cubic-bezier(.3,.6,.35,1)"},
       {transform: "translate(84%,-5%) rotate(7deg) scale(.96)", offset: OUT, easing: "cubic-bezier(.45,0,.2,1)"},
       {transform: at(SHOW - 1)}], {duration: DUR});
     setTimeout(() => { top = (top + 1) % n; place(); }, DUR * OUT);   // at the far point: drop it to the bottom, the rest move up
     tuck.finished.then(() => { front.style.transition = ""; busy = false; });
   };
   pile.addEventListener("click", next);
+  // hover tilt + shine: mouse pointers only, never with reduced motion, never mid-tuck
+  const gloss = document.createElement("div"); gloss.className = "gloss"; gloss.setAttribute("aria-hidden", "true"); pile.append(gloss);
+  const mouse = matchMedia("(hover:hover) and (pointer:fine)");
+  pile.addEventListener("pointermove", e => {
+    if (busy || still.matches || !mouse.matches || e.pointerType !== "mouse") return;
+    const r = pile.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    const lean = `perspective(1100px) ${at(0)} rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg) scale(1.015)`;
+    imgs[top].style.transform = lean; gloss.style.transform = lean;
+    gloss.style.setProperty("--gx", ((x + .5) * 100).toFixed(1) + "%"); gloss.style.setProperty("--gy", ((y + .5) * 100).toFixed(1) + "%");
+    pile.classList.add("hover");
+  });
+  pile.addEventListener("pointerleave", () => { pile.classList.remove("hover"); if (!busy) imgs[top].style.transform = at(0); });
   pile.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); next(); } });
   place();
   wide.addEventListener("change", place);   // a window widened past phone size gets its cards then
