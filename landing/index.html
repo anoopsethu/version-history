@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Version History · Install</title>
+<meta name="claude:search" content="A one-screen install page for Version History, a year-end recap for designers who work with AI. One line says what it is, then the npx install command with a copy button, a line on how to start it in any coding agent, and a row of agent logos, with a Watch a sample button at the top right. Beside it, a messy pile of sample recap cards with white borders that you tap through, on a cobalt background.">
+<meta name="description" content="Your year of designing with AI, packed into story cards and a video you'll want to share. Install with one line: npx version-history.">
+<meta name="theme-color" content="#4D74FF">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="canonical" href="https://versionhistory.design/">
+<!-- link previews (Slack, LinkedIn, WhatsApp, X): they need full addresses -->
+<meta property="og:url" content="https://versionhistory.design/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Version History">
+<meta property="og:title" content="Version History 2026">
+<meta property="og:description" content="Your year of designing with AI, packed into story cards and a video you’ll want to share. Install with one line.">
+<meta property="og:image" content="https://versionhistory.design/og.png?v=12">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Version History logo and title with a yellow 2026 sticker, beside a messy pile of recap cards with white borders, on a cobalt background.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Version History 2026">
+<meta name="twitter:description" content="Your year of designing with AI, packed into story cards and a video you’ll want to share.">
+<meta name="twitter:image" content="https://versionhistory.design/og.png?v=12">
+<style>
+/* the recap's cover colours, one line on what it is, the command, one line on use, a pile of sample cards.
+   Desktop fits one screen; phones and tablets scroll if they need to, so nothing gets squeezed. */
+@font-face{font-family:"Quicksand";src:url("assets/quicksand.woff2") format("woff2");font-weight:300 700;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#4D74FF;color:#fff;font:500 16px/1.45 "Quicksand",system-ui,sans-serif;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+/* no browser-blue: selection in the brand yellow, focus rings only for the keyboard */
+::selection{background:#FFD84D;color:#211C16}
+:focus:not(:focus-visible){outline:none}
+a:focus-visible{outline:3px solid #FFD84D;outline-offset:2px;border-radius:3px}
+body::before{content:"";position:fixed;inset:0;background:#6B8CFF;opacity:.9;pointer-events:none;
+  -webkit-mask:url(assets/patterns/rocket-tile.webp) 0 0/clamp(170px,22vmin,240px) repeat;mask:url(assets/patterns/rocket-tile.webp) 0 0/clamp(170px,22vmin,240px) repeat}
+/* the auto margins on the mark and the footer centre the content and keep the footer at the bottom */
+main{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;text-align:center;padding:44px 22px 22px}
+.mark{width:60px;height:auto;margin-top:auto}
+h1{font-weight:700;font-size:clamp(44px,13vw,84px);line-height:.92;letter-spacing:-.03em;margin-top:18px}
+.pill{display:inline-block;position:relative;z-index:1;vertical-align:.08em;margin:0 0 0 -.4em;background:#FFD84D;color:#211C16;font-weight:700;letter-spacing:.01em;
+  -webkit-text-stroke:.05em #211C16;paint-order:stroke fill;   /* Quicksand stops at bold: a stroke in the text colour makes the digits heavier */
+  font-size:.68em;line-height:1;padding:.05em .3em .11em;border-radius:999px;
+  box-shadow:0 0 0 .06em #4D74FF,0 .14em .28em -.1em rgba(0,0,0,.35)}   /* a big yellow sticker over the end of "History": the blue ring keeps it from merging with the letters */
+.what{margin-top:28px;font-weight:600;letter-spacing:-.015em;font-size:clamp(20px,5.6vw,26px);line-height:1.25;max-width:500px;text-wrap:balance}
+/* the install command, then one plain line on how to use it */
+.get{width:100%;max-width:440px;margin-top:32px}
+.use{margin-top:16px;font-size:16px;color:rgba(255,255,255,.92);text-wrap:balance}
+.use b{font-weight:700;color:#fff}
+/* the agents it works in, as their own marks */
+.agents{list-style:none;display:flex;justify-content:center;gap:10px;margin-top:14px}
+.agents li{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16)}
+.agents svg{width:21px;height:21px;fill:#fff}
+/* the name in a small ink tooltip under the logo on hover, where there's a mouse (screen readers get it from aria-label) */
+.agents{position:relative;z-index:2}
+.agents:hover{z-index:4}   /* the pill tower (3) sits above the icons so pills fall in front of them; a hovered icon's tooltip comes back on top */
+.agents li{position:relative;transition:background .15s}
+@media (hover:hover){
+  .agents li::after,.agents li::before{position:absolute;left:50%;translate:-50% -4px;opacity:0;pointer-events:none;transition:opacity .15s,translate .15s}
+  .agents li::after{content:attr(data-name);top:calc(100% + 11px);white-space:nowrap;background:#211C16;color:#fff;font:700 13px/1 "Quicksand",sans-serif;padding:7px 11px 8px;border-radius:9px;box-shadow:0 10px 18px -10px rgba(0,0,0,.5)}
+  .agents li::before{content:"";top:calc(100% + 5px);border:6px solid transparent;border-top:0;border-bottom-color:#211C16}
+  .agents li:hover{background:rgba(255,255,255,.28)}
+  .agents li:hover::after,.agents li:hover::before{opacity:1;translate:-50% 0}
+}
+.cmd{display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;background:#fff;color:#211C16;border-radius:18px;padding:7px 7px 7px 18px;box-shadow:0 20px 34px -18px rgba(0,0,0,.45)}
+.cmd code{flex:1;min-width:0;font:600 clamp(15px,4.4vw,18px)/1.4 ui-monospace,"SF Mono",Menlo,monospace;white-space:nowrap;overflow:auto hidden;scrollbar-width:none;cursor:inherit}
+.cmd code::before{content:"$ ";color:rgba(33,28,22,.4)}
+.copy{flex:none;width:46px;height:46px;display:grid;place-items:center;border:0;border-radius:12px;background:#211C16;color:#fff;cursor:pointer;transition:background .15s}
+.copy svg{grid-area:1/1;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .15s,scale .15s}
+.copy .i-done{opacity:0;scale:.6;stroke-width:2.6}
+.copy.done .i-copy{opacity:0;scale:.6}.copy.done .i-done{opacity:1;scale:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.copy:focus-visible{outline:3px solid #FFD84D;outline-offset:2px}
+.copy.done{background:#16805A}
+/* phones and tablets: the blobs stacked into a little tower that balances on the tip of a cone and sways on it;
+   the upper blobs trail a beat behind, like a real stack. Desktop lays them out in a row instead. */
+.balance{display:flex;flex-direction:column;align-items:center;margin-top:44px}
+.perks{list-style:none;position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;transform-origin:50% 100%;animation:sway 5.2s ease-in-out infinite}
+.perks li{position:relative;left:var(--x);display:flex;align-items:center;gap:10px;padding:9px 20px 9px 9px;border-radius:999px;background:var(--c);color:#211C16;font-weight:700;letter-spacing:-.01em;font-size:17px;line-height:1.15;white-space:nowrap;rotate:var(--tr);box-shadow:0 7px 10px -6px rgba(0,0,0,.35);animation:lag 5.2s ease-in-out -4.6s infinite}
+.perks li+li{margin-top:-3px}
+.perks li.go{z-index:5}.perks li:nth-child(1){z-index:4}.perks li:nth-child(2){z-index:3}.perks li:nth-child(3){z-index:2}.perks li:nth-child(4){z-index:1}
+.perks img{flex:none;width:38px;height:38px;object-fit:contain}
+/* the top pill: "Watch a sample", dark so it reads as the one that does something; the whole pill is the link */
+.perks li.go{color:#fff}
+.perks li.go a{color:inherit;text-decoration:none}
+.perks li.go a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.perks li.go a:focus-visible{outline:none}.perks li.go:has(a:focus-visible){outline:3px solid #FFD84D;outline-offset:3px}
+.play{flex:none;width:38px;height:38px;border-radius:50%;background:#FFD84D;display:grid;place-items:center}
+.play svg{width:15px;height:15px;fill:#211C16;margin-left:2px}
+@media (max-width:899px){main>.sample{display:none}}   /* phones: the sample is the top pill of the tower instead */
+.disc{display:none}
+.cone{position:relative;z-index:0;width:86px;height:auto;margin-top:-5px;filter:drop-shadow(0 14px 10px rgba(16,24,80,.28))}
+@keyframes sway{0%,100%{rotate:-2.2deg}50%{rotate:2.2deg}}
+@keyframes lag{0%,100%{translate:calc(var(--k) * -1px) 0}50%{translate:calc(var(--k) * 1px) 0}}
+@media (prefers-reduced-motion:reduce){.perks,.perks li{animation:none}}
+/* with the physics running (.live), the script moves the blobs and the CSS sway steps aside */
+.live .perks,.live .perks li{animation:none}
+.live .perks li{translate:none;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;will-change:transform}
+.live .perks li img{pointer-events:none;transition:scale .2s}
+.live .perks li:hover img{animation:wiggle .55s ease-in-out}
+.live.dragging,.live.dragging *{cursor:grabbing}
+@keyframes wiggle{0%,100%{rotate:0deg}25%{rotate:-12deg}60%{rotate:9deg}}
+/* the laptop hero: a messy pile of real cards from a sample year (wide ones, drawn at 3:2 for this page), each with a
+   white sticker border. A tap tucks the top card under the pile: it slides out to the right and slips back in at the
+   bottom. Three spots show (set in the script); the rest wait exactly under the third, so nothing fades. The order keeps
+   any three in view in three different colours. Cards past the first few load as the pile gets to them. */
+.pile-wrap{width:100%;display:flex;justify-content:center;margin-top:44px}
+html{overflow-x:clip}   /* a tossed card flies past the screen edge: no sideways scroll while it does */
+.pile{position:relative;width:calc(100% - 70px);max-width:600px;aspect-ratio:3/2;margin:20px 35px 30px;border:0;padding:0;background:none;cursor:pointer;
+  filter:drop-shadow(0 36px 40px rgba(16,24,80,.3)) drop-shadow(0 10px 14px rgba(16,24,80,.12));   /* the big soft shadow is drawn once for the whole pile, upright: big blurred shadows on tilted cards came out stair-stepped on GPU screens */
+  -webkit-tap-highlight-color:transparent}
+.pile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border:6px solid #fff;border-radius:20px;background:#3a5be0;
+  box-shadow:0 1px 3px rgba(16,24,80,.22),0 3px 8px -2px rgba(16,24,80,.16);user-select:none;   /* only a small edge shadow on each tilted card */
+-webkit-user-select:none;
+  transition:transform .5s cubic-bezier(.2,.8,.2,1);transform-origin:50% 60%}
+.pile:focus{outline:none}
+.pile:focus-visible img[data-p="0"]{border-color:#FFD84D}   /* keyboard focus: the top card's border turns yellow */
+@media (prefers-reduced-motion:reduce){.pile img{transition:none}}
+/* phones keep the tower of pills; laptops get the pile of cards */
+@media (min-width:900px){.balance{display:none}}
+@media (max-width:899px){.pile-wrap{display:none}}
+/* "Watch a sample": the sample year's story, played in the browser */
+.sample{display:inline-flex;align-items:center;gap:9px;margin-top:18px;padding:11px 18px 12px 15px;border-radius:999px;
+  background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:16px;text-decoration:none;transition:background .15s}
+.sample svg{width:14px;height:14px;fill:#FFD84D}
+.sample:hover{background:rgba(255,255,255,.26)}
+.sample:focus-visible{outline:3px solid #FFD84D;outline-offset:2px}
+/* easter eggs: a line that knows the time, the copy tooltip, the version chip that ⌘Z brings up */
+.clock{display:inline-flex;align-items:center;gap:9px;margin-top:20px;padding:7px 15px 8px 12px;border-radius:999px;background:rgba(255,255,255,.16);font-weight:700;font-size:14px;line-height:1.2}
+.clock::before{content:"";width:8px;height:8px;border-radius:50%;background:#FFD84D;box-shadow:0 0 0 4px rgba(255,216,77,.25)}
+.clock[hidden]{display:none}
+.cmd{position:relative}
+.tip{position:absolute;right:0;bottom:calc(100% + 12px);background:#211C16;color:#fff;font:700 13px/1 "Quicksand",sans-serif;padding:9px 12px 10px;border-radius:10px;white-space:nowrap;
+  box-shadow:0 10px 18px -10px rgba(0,0,0,.5);opacity:0;translate:0 4px;pointer-events:none;transition:opacity .15s,translate .15s}
+.tip::after{content:"";position:absolute;right:18px;top:100%;border:6px solid transparent;border-bottom:0;border-top-color:#211C16}
+.tip.on{opacity:1;translate:0 0}
+h1{transition:opacity .12s,translate .12s}
+h1.swap{opacity:0;translate:0 -6px}
+h1.drafted{white-space:nowrap;max-width:100%}   /* an old draft keeps the live title's two lines; a wide one shrinks instead of wrapping */
+.vchip{position:fixed;left:50%;bottom:22px;z-index:9;translate:-50% 12px;opacity:0;pointer-events:none;background:#211C16;color:#fff;font:700 14px/1.2 "Quicksand",sans-serif;
+  padding:11px 16px 12px;border-radius:12px;white-space:nowrap;box-shadow:0 14px 30px -12px rgba(0,0,0,.55);transition:opacity .2s,translate .2s}
+.vchip.on{opacity:1;translate:-50% 0}
+.vchip kbd{font:700 12px/1 "Quicksand",sans-serif;padding:3px 6px;border-radius:6px;background:rgba(255,255,255,.14)}
+.mark{cursor:pointer;overflow:visible}
+.mark .card,.mark .vee{transform-box:fill-box;transform-origin:50% 50%}
+footer{margin-top:auto;padding-top:48px;font-size:11px;letter-spacing:.01em;color:rgba(255,255,255,.5)}
+footer a{color:inherit}
+@media (min-width:600px){
+}
+@media (max-width:899px){.d-br{display:none}}
+/* desktop: a split hero, the way single-page product sites do it. The name, what it is and the install sit
+   left-aligned on the left; the pile of sample cards is the picture on the right. The logo
+   moves to the top-left corner and the credit to the bottom-left. Everything fits one screen. */
+@media (min-width:900px){
+  .d-br{display:none}
+  main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);column-gap:clamp(32px,5vw,96px);align-content:center;align-items:center;
+       text-align:left;max-width:1320px;margin:0 auto;padding:clamp(72px,11vh,128px) clamp(40px,5vw,72px) clamp(56px,8vh,96px)}
+  main>*{grid-column:1}
+  .mark{position:absolute;top:clamp(24px,4vh,40px);left:0;width:46px;margin:0}   /* placed in the left column, so it lines up with the text */
+  h1{font-size:min(5.6vw,9.4vh,88px);line-height:.95;margin:0}
+  .what{max-width:22em;font-size:min(1.9vw,3.3vh,27px);margin-top:clamp(16px,3vh,30px);text-wrap:balance}
+  .get{max-width:500px;margin-top:clamp(22px,4vh,40px)}
+  .cmd{padding:8px 8px 8px 22px;border-radius:20px}
+  .cmd code{font-size:19px}
+  .copy{width:50px;height:50px;border-radius:13px}
+  .copy svg{width:22px;height:22px}
+  .use{margin-top:16px;font-size:17px}
+  .agents{justify-content:flex-start;gap:12px;margin-top:14px}
+  .agents li{width:44px;height:44px}
+  .agents svg{width:23px;height:23px}
+  .clock{justify-self:start;margin:0 0 clamp(14px,2.4vh,22px)}
+  main>.sample{grid-column:2;position:absolute;top:clamp(24px,4vh,40px);right:clamp(40px,5vw,72px);margin:0}   /* top-right of the nav, opposite the logo */
+  .pile-wrap{grid-column:2;grid-row:1 / span 6;align-self:center;margin:0}
+  .pile{width:min(calc(100% + 2vw),700px);max-width:none;margin:20px -2.5vw 20px .5vw}   /* nudged right, into the margin, so the spread clears the text */
+  footer{position:absolute;left:0;bottom:clamp(18px,3.2vh,32px);padding:0}
+}
+</style>
+</head>
+<body>
+<main>
+  <svg class="mark" viewBox="14 14 92 90" aria-hidden="true"><g class="card" style="transform:translate(24px,-26px)"><rect x="14" y="40" width="68" height="64" rx="10" fill="#FFD84D"/></g><g class="card" style="transform:translate(12px,-13px)"><rect x="14" y="40" width="68" height="64" rx="10" fill="#FF8A65"/></g><g class="card" style="transform:translate(0px,0px)"><rect x="14" y="40" width="68" height="64" rx="10" fill="#FFFFFF"/></g><path class="vee" d="M33.51 54.00L40.85 54.00Q42.50 54.00 42.96 55.59L46.66 68.35Q48.00 73.00 49.34 68.35L53.04 55.59Q53.50 54.00 55.15 54.00L62.49 54.00Q66.00 54.00 64.97 57.36L55.61 88.02Q55.00 90.00 52.93 90.00L43.07 90.00Q41.00 90.00 40.39 88.02L31.03 57.36Q30.00 54.00 33.51 54.00Z" fill="#4D74FF"/></svg>
+  <a class="sample" href="sample/"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></svg>Watch a sample</a>
+  <p class="clock" hidden></p>
+  <h1>Version<br class="m-br"> History <span class="pill">2026</span></h1>
+  <p class="what">Your year of designing with&nbsp;AI,<br class="d-br"> packed into story cards and a video you’ll want to share.</p>
+  <div class="get">
+    <div class="cmd"><code>npx version-history</code><button class="copy" type="button" aria-label="Copy the command"><svg class="i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 8.5V6.5a3 3 0 0 0-3-3h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h2"/></svg><svg class="i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><span class="tip" aria-hidden="true"></span><span class="sr" aria-live="polite"></span></div>
+    <p class="use">Install, then ask your coding agent to <b>make my Version History</b></p>
+  <!-- agent marks: Simple Icons (CC0) and the Codex mark from LobeHub Icons (MIT); each logo belongs to its owner -->
+    <ul class="agents" aria-label="Works in">
+    <li data-name="Claude Code"><svg viewBox="0 0 24 24" role="img" aria-label="Claude Code"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg></li>
+    <li data-name="Codex"><svg viewBox="0 0 24 24" role="img" aria-label="Codex"><path clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"></path></svg></li>
+    <li data-name="Cursor"><svg viewBox="0 0 24 24" role="img" aria-label="Cursor"><path d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg></li>
+    <li data-name="GitHub Copilot"><svg viewBox="0 0 24 24" role="img" aria-label="GitHub Copilot"><path d="M23.922 16.997C23.061 18.492 18.063 22.02 12 22.02 5.937 22.02.939 18.492.078 16.997A.641.641 0 0 1 0 16.741v-2.869a.883.883 0 0 1 .053-.22c.372-.935 1.347-2.292 2.605-2.656.167-.429.414-1.055.644-1.517a10.098 10.098 0 0 1-.052-1.086c0-1.331.282-2.499 1.132-3.368.397-.406.89-.717 1.474-.952C7.255 2.937 9.248 1.98 11.978 1.98c2.731 0 4.767.957 6.166 2.093.584.235 1.077.546 1.474.952.85.869 1.132 2.037 1.132 3.368 0 .368-.014.733-.052 1.086.23.462.477 1.088.644 1.517 1.258.364 2.233 1.721 2.605 2.656a.841.841 0 0 1 .053.22v2.869a.641.641 0 0 1-.078.256Zm-11.75-5.992h-.344a4.359 4.359 0 0 1-.355.508c-.77.947-1.918 1.492-3.508 1.492-1.725 0-2.989-.359-3.782-1.259a2.137 2.137 0 0 1-.085-.104L4 11.746v6.585c1.435.779 4.514 2.179 8 2.179 3.486 0 6.565-1.4 8-2.179v-6.585l-.098-.104s-.033.045-.085.104c-.793.9-2.057 1.259-3.782 1.259-1.59 0-2.738-.545-3.508-1.492a4.359 4.359 0 0 1-.355-.508Zm2.328 3.25c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm-5 0c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm3.313-6.185c.136 1.057.403 1.913.878 2.497.442.544 1.134.938 2.344.938 1.573 0 2.292-.337 2.657-.751.384-.435.558-1.15.558-2.361 0-1.14-.243-1.847-.705-2.319-.477-.488-1.319-.862-2.824-1.025-1.487-.161-2.192.138-2.533.529-.269.307-.437.808-.438 1.578v.021c0 .265.021.562.063.893Zm-1.626 0c.042-.331.063-.628.063-.894v-.02c-.001-.77-.169-1.271-.438-1.578-.341-.391-1.046-.69-2.533-.529-1.505.163-2.347.537-2.824 1.025-.462.472-.705 1.179-.705 2.319 0 1.211.175 1.926.558 2.361.365.414 1.084.751 2.657.751 1.21 0 1.902-.394 2.344-.938.475-.584.742-1.44.878-2.497Z"/></svg></li>
+    <li data-name="Gemini CLI"><svg viewBox="0 0 24 24" role="img" aria-label="Gemini CLI"><path d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"/></svg></li>
+    </ul>
+  </div>
+  <div class="balance">
+    <div class="disc" aria-hidden="true"></div>
+    <!-- --r: tilt in the desktop row · --tr, --x: tilt and offset in the tower · --k: how far it trails the sway -->
+    <ul class="perks">
+      <li class="go" style="--c:#211C16;--r:0deg;--tr:-1deg;--x:6px;--k:6.5"><span class="play"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></svg></span><a href="sample/">Watch a sample</a></li>
+      <li style="--c:#FFD84D;--r:-2deg;--tr:-1.6deg;--x:11px;--k:5"><img src="assets/stickers/floppy-disk.webp" alt="">Stays on your computer</li>
+      <li style="--c:#FFFFFF;--r:1.5deg;--tr:1.3deg;--x:-9px;--k:3.4"><img src="assets/stickers/parcel.webp" alt="">Surprises from your year</li>
+      <li style="--c:#FF8A65;--r:-1.5deg;--tr:-1deg;--x:7px;--k:1.9"><img src="assets/stickers/chai.webp" alt="">No forms to fill</li>
+      <li style="--c:#FFBFD2;--r:2deg;--tr:.5deg;--x:0px;--k:.6"><img src="assets/stickers/robot.webp" alt="">Works in any AI agent</li>
+    </ul>
+    <svg class="cone" viewBox="0 0 100 82" aria-hidden="true"><defs><linearGradient id="cone-shade" x1="0" x2="1"><stop offset="0" stop-color="#5A5046"/><stop offset=".42" stop-color="#2C251E"/><stop offset="1" stop-color="#14110D"/></linearGradient><linearGradient id="cone-base" x1="0" x2="1"><stop offset="0" stop-color="#3A322A"/><stop offset="1" stop-color="#0E0C09"/></linearGradient></defs><path d="M47.2 5.2Q50 0.6 52.8 5.2L91 68Q50 79 9 68Z" fill="url(#cone-shade)"/><ellipse cx="50" cy="68.6" rx="41" ry="9.4" fill="url(#cone-base)"/><path d="M48.4 9 30 62" stroke="#fff" stroke-opacity=".16" stroke-width="3" stroke-linecap="round"/></svg>
+  </div>
+  <!-- the pile (laptops): cards from a sample year (a made-up designer), made by deploy/make-cards.py; order and scatter set here -->
+  <div class="pile-wrap">
+    <button class="pile" type="button" aria-label="Show the next sample card">
+      <img data-src="assets/cards/summary.jpg?v=5ef2a3ad" alt="" draggable="false">
+      <img data-src="assets/cards/persona.jpg?v=5ef2a3ad" alt="" draggable="false">
+      <img data-src="assets/cards/manners.jpg?v=5ef2a3ad" alt="" draggable="false">
+      <img data-src="assets/cards/obsessions.jpg?v=5ef2a3ad" alt="" draggable="false">
+      <img data-src="assets/cards/hours.jpg?v=5ef2a3ad" alt="" draggable="false">
+      <img data-src="assets/cards/cover.jpg?v=5ef2a3ad" alt="" draggable="false">
+      <img data-src="assets/cards/motion.jpg?v=5ef2a3ad" alt="" draggable="false">
+      <img data-src="assets/cards/color.jpg?v=5ef2a3ad" alt="" draggable="false">
+      <img data-src="assets/cards/conductor.jpg?v=5ef2a3ad" alt="" draggable="false">
+      <img data-src="assets/cards/found-emoji.jpg?v=5ef2a3ad" alt="" draggable="false">
+      <img data-src="assets/cards/busiest.jpg?v=5ef2a3ad" alt="" draggable="false">
+      <img data-src="assets/cards/shipped.jpg?v=5ef2a3ad" alt="" draggable="false">
+      <img data-src="assets/cards/spacing.jpg?v=5ef2a3ad" alt="" draggable="false">
+      <img data-src="assets/cards/glowup.jpg?v=5ef2a3ad" alt="" draggable="false">
+      <img data-src="assets/cards/screens.jpg?v=5ef2a3ad" alt="" draggable="false">
+    </button>
+  </div>
+  <footer></footer>   <!-- kept for the layout: its auto margin holds the content in place -->
+</main>
+<div class="vchip" role="status" aria-live="polite"></div>
+<script>
+{
+  // the whole command box copies on click; a drag still selects the text by hand
+  const box = document.querySelector(".cmd"), b = box.querySelector(".copy"), say = document.querySelector(".sr"), tip = box.querySelector(".tip"), cmd = "npx version-history";
+  const MOD = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘" : "Ctrl";
+  const LINES = ["Copied. Your year is one paste away.", "Still copied. We double-checked.", "Copied again. Now go paste it.", "Your clipboard has never been more sure."];
+  let copies = 0;
+  box.addEventListener("click", async e => {
+    if (!b.contains(e.target) && !getSelection().isCollapsed) return;
+    let ok = true;
+    try { await navigator.clipboard.writeText(cmd); }
+    catch (e) { const t = Object.assign(document.createElement("textarea"), {value: cmd}); document.body.appendChild(t); t.select(); ok = document.execCommand("copy"); t.remove(); }
+    // copied: the icon turns into a tick; blocked (some embeds): the command is selected for ⌘C instead
+    const msg = ok ? LINES[Math.min(copies++, LINES.length - 1)] : `Selected. Press ${MOD} C to copy.`;
+    b.classList.toggle("done", ok); say.textContent = msg; tip.textContent = msg; tip.classList.add("on");
+    if (!ok) { const r = document.createRange(); r.selectNodeContents(document.querySelector(".cmd code")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    clearTimeout(box._h); box._h = setTimeout(() => { b.classList.remove("done"); tip.classList.remove("on"); say.textContent = ""; }, 2200);
+  });
+}
+</script>
+<script>
+/* The tower: a little physics sim in place of the CSS sway. Each blob has a tilt and a spin. A spring at each
+   joint pulls a blob toward the tilt of the one below it (the cone's tip pulls the bottom one upright), and pulls
+   back on that one in turn, so the stack moves as one body and the top whips behind the bottom. A touch of gravity
+   makes it top-heavy; damping lets it rock a few times and settle. Grab a blob and pull, let go and it swings back
+   with the momentum you gave it; click one to knock the stack; bring the pointer close and it leans away; on first
+   sight the blobs drop onto the cone one by one. Ideas from GSAP (Draggable with inertia, elastic spring-back,
+   staggered drops with gravity), written plainly so the page needs no library and works offline. */
+(() => {
+  const stage = document.querySelector(".balance"), list = stage && stage.querySelector(".perks");
+  if (!list || matchMedia("(prefers-reduced-motion: reduce)").matches || !window.requestAnimationFrame) return;
+  const els = [...list.children].reverse();                 // bottom blob first
+  const N = els.length, DT = 1 / 120;
+  const K = els.map((_, i) => i ? 180 : 36);               // joint springs: the cone tip sways about once in 1.7 s
+  const C = els.map((_, i) => i ? 6 : 2);                  // joint damping
+  const GRAV = 5, REACT = 0.35;                             // top-heaviness; how hard a blob pulls on the one below
+  const LIM = els.map((_, i) => i ? 0.08 : 0.2);           // where each joint meets a soft stop, radians
+  const PULL = 60, PULL_DAMP = 9;                           // the drag spring
+  stage.classList.add("live");
+
+  let base = { x: 0, y: 0 }, H = [], rc = [], restC = [];
+  const A = els.map(() => 0), W = els.map(() => 0);          // tilt and spin of each blob
+  const drop = els.map(() => ({ y: 0, v: 0, at: Infinity, done: true }));
+  const pop = els.map(() => 0);
+  // the round stage behind the tower is jelly: it drifts after the tower's weight, a beat late, and stretches
+  // the way it's moving, then wobbles back. Kept small so the tower stays the thing you look at.
+  const disc = stage.querySelector(".disc"), jelly = { x: 0, v: 0, s: 0, sv: 0 };
+
+  function measure() {
+    els.forEach(el => (el.style.transform = ""));
+    const axis = list.offsetWidth / 2;
+    const J = [{ x: axis, y: els[0].offsetTop + els[0].offsetHeight }];
+    els.forEach(el => J.push({ x: axis, y: el.offsetTop }));
+    base = J[0];
+    H = els.map((_, i) => J[i].y - J[i + 1].y);
+    restC = els.map(el => ({ x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 }));
+    rc = restC.map((c, i) => ({ x: c.x - J[i].x, y: c.y - J[i].y }));
+  }
+  function pose() {                                          // where each blob's centre is, from the tilts
+    const out = []; let jx = base.x, jy = base.y;
+    for (let i = 0; i < N; i++) {
+      const c = Math.cos(A[i]), s = Math.sin(A[i]), r = rc[i];
+      out.push({ x: jx + r.x * c - r.y * s, y: jy + r.x * s + r.y * c, a: A[i] });
+      jx += H[i] * s; jy -= H[i] * c;
+    }
+    return out;
+  }
+
+  // ── input ──
+  let grab = null, near = null, over = 0, t = 0, lastX = null;
+  const local = e => { const r = list.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  els.forEach((el, i) => {
+    el.addEventListener("pointerdown", e => {
+      if (e.button) return;
+      const at = local(e), c = pose()[i];
+      grab = { i, id: e.pointerId, dx: at.x - c.x, at, from: at, t0: performance.now(), moved: 0 };
+      lastX = null; el.setPointerCapture(e.pointerId); stage.classList.add("dragging");
+    });
+    el.addEventListener("pointermove", e => {
+      if (!grab || grab.id !== e.pointerId) return;
+      grab.at = local(e); grab.moved = Math.max(grab.moved, Math.hypot(grab.at.x - grab.from.x, grab.at.y - grab.from.y));
+    });
+    const up = e => {
+      if (!grab || grab.id !== e.pointerId) return;
+      if (grab.moved < 5 && performance.now() - grab.t0 < 350) {
+        const go = els[grab.i].querySelector("a[href]");
+        if (go) { pop[grab.i] = 1; popSound(grab.i); setTimeout(() => location.assign(go.href), 140); }
+        else poke(grab.i, grab.from.x < pose()[grab.i].x ? 1 : -1);
+      }
+      grab = null; stage.classList.remove("dragging");
+    };
+    el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    el.addEventListener("pointerenter", () => over++); el.addEventListener("pointerleave", () => (over = Math.max(0, over - 1)));
+  });
+  // a mouse or finger tap on the link is handled above; the keyboard (Enter) still goes through the link itself
+  list.querySelectorAll("a[href]").forEach(a => a.addEventListener("click", e => { if (e.detail) e.preventDefault(); }));
+  addEventListener("pointermove", e => { if (e.pointerType === "mouse") near = local(e); }, { passive: true });
+  document.addEventListener("pointerleave", () => (near = null));
+
+  let actx = null;
+  function popSound(i) {                                     // a soft pop, a little higher for each blob up the stack
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain(), f = 520 + (N - 1 - i) * 90;
+      o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.7, t + .06);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.22, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + .14);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .16);
+    } catch (e) {}
+  }
+  function poke(i, dir) {                                    // a knock: the stack swings away from the click
+    for (let j = 0; j < N; j++) W[j] += dir * (j >= i ? 0.35 + 0.25 * j : 0.15);
+    pop[i] = 1; popSound(i);
+  }
+
+  // ── one physics step ──
+  function step() {
+    t += DT;
+    const tau = els.map(() => 0);
+    tau[0] += 0.6 * (Math.sin(t * 0.85) + 0.4 * Math.sin(t * 2.1 + 1.3));     // a breeze, so it's never quite still
+    const now = pose();
+    if (grab) {                                              // the held blob follows the pointer, sideways
+      const c = now[grab.i], vx = lastX == null ? 0 : (c.x - lastX) / DT;
+      const pull = Math.max(-150, Math.min(150, grab.at.x - grab.dx - c.x));
+      const f = PULL * pull - PULL_DAMP * vx, arm = Math.max(40, base.y - c.y);
+      for (let j = 0; j <= grab.i; j++) tau[j] += f / arm;
+      lastX = c.x;
+    } else if (near && !over) {                              // lean away from a pointer close by (not one already on a blob)
+      for (let j = 1; j < N; j++) {
+        const dx = now[j].x - near.x, dy = now[j].y - near.y, d = Math.hypot(dx, dy);
+        if (d < 200) tau[j] += Math.sign(dx || 1) * 10 * (1 - d / 200) ** 2;
+      }
+    }
+    const acc = els.map(() => 0);
+    for (let i = 0; i < N; i++) {
+      const ref = i ? A[i - 1] : 0, wref = i ? W[i - 1] : 0, rel = A[i] - ref;
+      const spring = -K[i] * rel - C[i] * (W[i] - wref);
+      acc[i] += spring + GRAV * Math.sin(A[i]) + tau[i];
+      if (i) acc[i - 1] -= spring * REACT;
+      if (Math.abs(rel) > LIM[i]) acc[i] -= Math.sign(rel) * (Math.abs(rel) - LIM[i]) * 1600 + (W[i] - wref) * 24;
+    }
+    for (let i = 0; i < N; i++) { W[i] += acc[i] * DT; A[i] += W[i] * DT; }
+    const ms = performance.now();
+    drop.forEach((d, i) => {                                 // the drop-in: fall, bounce, settle, rock the stack
+      if (d.done || ms < d.at) return;
+      d.v += 2200 * DT; d.y += d.v * DT;
+      if (d.y >= 0) {
+        d.y = 0;
+        if (d.v > 260) {
+          const kick = (i % 2 ? -1 : 1) * Math.min(0.3, d.v / 2800);   // a light nudge to the stack, not a shove
+          for (let j = 0; j < N; j++) W[j] += kick * (j >= i ? 1 : 0.4);
+          d.v = -d.v * 0.14;
+        } else { d.v = 0; d.done = true; }
+      }
+    });
+    pop.forEach((v, i) => (pop[i] = Math.max(0, v - DT * 3)));
+    if (disc) {                                              // jelly: follow the tower's weight, stretch with speed
+      let mass = 0; for (let i = 0; i < N; i++) mass += now[i].x - restC[i].x;
+      const want = Math.max(-44, Math.min(44, (mass / N) * 0.45));
+      jelly.v += (55 * (want - jelly.x) - 5.5 * jelly.v) * DT; jelly.x += jelly.v * DT;
+      const wantS = Math.max(-0.07, Math.min(0.07, jelly.v / 700)) + Math.min(0.03, Math.abs(want) / 900);
+      jelly.sv += (160 * (wantS - jelly.s) - 9 * jelly.sv) * DT; jelly.s += jelly.sv * DT;
+    }
+  }
+
+  function draw() {
+    const now = pose(), ms = performance.now();
+    els.forEach((el, i) => {
+      const c = now[i], d = drop[i], r = restC[i];
+      el.style.opacity = d.done || ms >= d.at ? "" : "0";
+      const t = d.done ? 1 : Math.max(0, (ms - d.at) / 360), u = 1 - t;   // grow in gently as it falls: from 70%, easing out, no overshoot
+      el.style.scale = t >= 1 ? "" : (0.7 + 0.3 * (1 - u * u * u)).toFixed(4);
+      el.style.transform = `translate(${(c.x - r.x).toFixed(2)}px,${(c.y - r.y + d.y).toFixed(2)}px) rotate(${c.a.toFixed(4)}rad)`;
+      const img = el.firstElementChild;
+      if (img) img.style.scale = pop[i] ? String(1 + 0.35 * Math.sin(pop[i] * Math.PI)) : "";
+    });
+    if (disc) {
+      const st = Math.abs(jelly.s);
+      disc.style.transform = `translateX(${jelly.x.toFixed(2)}px) rotate(${(jelly.x * 0.09).toFixed(2)}deg) scale(${(1 + st).toFixed(4)},${(1 - st * 0.8).toFixed(4)})`;
+    }
+  }
+
+  // ── run while on screen ──
+  let last = 0, acc = 0, running = false, dropped = false;
+  function frame(ts) {
+    if (!running) return;
+    acc += Math.min(0.05, last ? (ts - last) / 1000 : DT); last = ts;
+    while (acc >= DT) { step(); acc -= DT; }
+    draw();
+    requestAnimationFrame(frame);
+  }
+  function start() {
+    if (running) return;
+    running = true; last = 0; requestAnimationFrame(frame);
+    if (!dropped) {                                          // first sight: drop the blobs on one by one
+      dropped = true;
+      const ms = performance.now();
+      drop.forEach((d, i) => Object.assign(d, { y: -(70 + 18 * i), v: 0, at: ms + 160 + 200 * i, done: false }));   // a short drop each
+    }
+  }
+  measure();
+  drop.forEach(d => Object.assign(d, { y: -400, at: Infinity, done: false }));       // hidden until first seen
+  draw();
+  new IntersectionObserver(([e]) => (e.isIntersecting ? start() : (running = false)), { threshold: 0.25 }).observe(stage);
+  new ResizeObserver(() => { measure(); draw(); }).observe(list);
+  document.fonts && document.fonts.ready.then(() => { measure(); draw(); });
+})();
+</script>
+<script>
+{
+  // the pile: a tap (or Enter, or the right arrow) tucks the top card under; the next three are always in view
+  const pile = document.querySelector(".pile"), imgs = [...pile.querySelectorAll("img")], n = imgs.length, SHOW = 3;
+  const wide = matchMedia("(min-width:900px)"), still = matchMedia("(prefers-reduced-motion:reduce)");
+  // the three spots in view (percent of the card, degrees), each card peeking out on a different side; the rest sit under the third
+  const SPOT = [{x: -1, y: -3, a: 1.5}, {x: 3, y: 8, a: -3}, {x: -8, y: -10, a: 3}];
+  const at = p => { const s = SPOT[Math.min(p, SHOW - 1)]; return `translate(${s.x}%,${s.y}%) rotate(${s.a}deg)`; };
+  let top = 0, busy = false;
+  const place = () => imgs.forEach((im, i) => {
+    const p = (i - top + n) % n;
+    im.dataset.p = p; im.style.zIndex = p < SHOW ? SHOW - p : 0; im.style.transform = at(p);
+    if (p < SHOW + 2 && im.dataset.src && wide.matches) { im.src = im.dataset.src; delete im.dataset.src; }   // load a card just before it's needed (laptops only: phones show the tower)
+  });
+  const next = () => {
+    if (busy) return;
+    const front = imgs[top];
+    if (still.matches) { top = (top + 1) % n; place(); return; }
+    busy = true; front.style.transition = "none";
+    // out: eases to a stop well clear of the pile, a touch smaller; it goes under there, while still; back: eases in under
+    // the rest. Each leg has its own curve, so the turn is a pause, not a bounce.
+    const OUT = .42, DUR = 760;
+    const tuck = front.animate([
+      {transform: at(0), easing: "cubic-bezier(.3,.6,.35,1)"},
+      {transform: "translate(84%,-5%) rotate(7deg) scale(.96)", offset: OUT, easing: "cubic-bezier(.45,0,.2,1)"},
+      {transform: at(SHOW - 1)}], {duration: DUR});
+    setTimeout(() => { top = (top + 1) % n; place(); }, DUR * OUT);   // at the far point: drop it to the bottom, the rest move up
+    tuck.finished.then(() => { front.style.transition = ""; busy = false; });
+  };
+  pile.addEventListener("click", next);
+  pile.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); next(); } });
+  place();
+  wide.addEventListener("change", place);   // a window widened past phone size gets its cards then
+}
+</script>
+<script>
+/* Easter eggs. ⌘Z (or Ctrl Z, or a click on the logo) rewinds the headline through its old drafts, the way the product
+   rewinds a year; ⌘⇧Z brings it back. The line above the title knows the visitor's own clock. And a note for anyone
+   who opens the console. Nothing here is stored or sent. */
+(() => {
+  const MOD = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘" : "Ctrl ";
+  const h1 = document.querySelector("h1"), chip = document.querySelector(".vchip"), live = h1.innerHTML;
+  const pill = t => ` <span class="pill">${t}</span>`;
+  const DRAFTS = ["Untitled-1", "Year in<br>review" + pill("draft"), "Design<br>Wrapped" + pill("v3"), "Version<br class=\"m-br\"> History" + pill("final"),
+                  "Version<br class=\"m-br\"> History" + pill("final_FINAL"), live];
+  // a draft wider than the space shrinks until it fits on its two lines (the live title is left as it is)
+  const fit = () => {
+    h1.style.fontSize = ""; h1.classList.toggle("drafted", at !== DRAFTS.length - 1);
+    if (at === DRAFTS.length - 1) return;
+    let fs = parseFloat(getComputedStyle(h1).fontSize);
+    while (h1.scrollWidth > h1.clientWidth + 1 && fs > 18) { fs -= 2; h1.style.fontSize = fs + "px"; }
+  };
+  addEventListener("resize", fit);
+  let at = DRAFTS.length - 1, hide = 0;
+  const show = (html, note) => {
+    h1.classList.add("swap");
+    setTimeout(() => { h1.innerHTML = html; fit(); h1.classList.remove("swap"); }, 120);
+    chip.innerHTML = note; chip.classList.add("on"); clearTimeout(hide);
+    hide = setTimeout(() => chip.classList.remove("on"), at === DRAFTS.length - 1 ? 1600 : 4200);
+  };
+  // the logo follows along: every older version brings another card to the front of the stack (undo tucks the front card
+  // behind; redo lifts the back card over the top), and the latest version is the logo as it always is
+  const mark = document.querySelector(".mark"), vee = mark.querySelector(".vee");
+  let stack = [...mark.querySelectorAll(".card")], turn = 0, pending = null;    // back → front
+  const SLOT = ["translate(24px,-26px)", "translate(12px,-13px)", "translate(0px,0px)"];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const settle = () => { if (pending) { pending(); pending = null; } mark.getAnimations({subtree: true}).forEach(a => a.finish()); };
+  const shuffle = target => {
+    settle();
+    const diff = ((target - turn) % 3 + 3) % 3; if (!diff) return;
+    turn = target;
+    const [b, m, f] = stack, toBack = diff === 1;
+    const mover = toBack ? f : b, next = toBack ? [f, b, m] : [m, f, b];
+    const place = () => { next.forEach(c => mark.insertBefore(c, vee)); };
+    next.forEach((c, i) => { c.style.transform = SLOT[i]; });
+    stack = next;
+    if (calm) return place();
+    const E = "cubic-bezier(.3,.7,.4,1)";
+    // the card that changes places takes a little detour, and swaps depth halfway through it
+    mover.animate(toBack
+      ? [{transform: SLOT[2]}, {transform: "translate(-9px,15px) rotate(-9deg)", offset: .42}, {transform: SLOT[0]}]
+      : [{transform: SLOT[0]}, {transform: "translate(34px,-40px) rotate(9deg)", offset: .42}, {transform: SLOT[2]}], {duration: 560, easing: E});
+    next.filter(c => c !== mover).forEach((c, k) => c.animate([{transform: toBack ? SLOT[k] : SLOT[k + 1]}, {transform: c.style.transform}],
+      {duration: 420, delay: toBack ? 140 + 40 * k : 60 + 40 * k, easing: E, fill: "backwards"}));
+    vee.animate([{transform: "scale(1)"}, {transform: "scale(0)", offset: .25}, {transform: "scale(0)", offset: .6}, {transform: "scale(1.2)", offset: .85}, {transform: "scale(1)"}],
+      {duration: 620, easing: "ease-out"});
+    const t = setTimeout(() => { place(); pending = null; }, 235);
+    pending = () => { clearTimeout(t); place(); };
+  };
+  const go = d => {
+    const next = at + d;
+    if (next < 0) return show(DRAFTS[at], "v1 of 6. This is where it all began.");
+    if (next > DRAFTS.length - 1) return show(DRAFTS[at], "You’re on the latest version.");
+    at = next;
+    shuffle((DRAFTS.length - 1 - at) % 3);
+    show(DRAFTS[at], at === DRAFTS.length - 1 ? "Latest version restored." : `Viewing v${at + 1} of ${DRAFTS.length}. <kbd>${MOD}⇧Z</kbd> to redo.`);
+  };
+  addEventListener("keydown", e => {
+    if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === "z") { e.preventDefault(); go(e.shiftKey ? 1 : -1); }
+    else if (k === "y" && e.ctrlKey) { e.preventDefault(); go(1); }
+  });
+  document.querySelector(".mark").addEventListener("click", () => at === 0 ? (at = DRAFTS.length - 2, go(1)) : go(-1));
+
+  // the line above the title: only on a few occasions, from this visitor's own clock
+  const clock = document.querySelector(".clock"), Q = new URLSearchParams(location.search);
+  const tick = () => {
+    const now = Q.get("clock") ? new Date(Q.get("clock")) : new Date(), hr = now.getHours(), mo = now.getMonth(), day = now.getDate(), yr = now.getFullYear();
+    let text = "";
+    if (mo === 11 && day === 31) {
+      const left = Math.max(0, new Date(yr + 1, 0, 1) - now), h = Math.floor(left / 3.6e6), m = Math.floor(left / 6e4) % 60;
+      text = `Your ${yr} closes in ${h}h ${m}m. Time for one more prompt.`;
+    } else if (mo === 0 && day <= 7) text = `${yr - 1} is a wrap. Version ${yr} is in progress.`;
+    else if (hr < 5) text = `Up at ${hr || 12} am? That’s going on a card.`;
+    clock.textContent = text; clock.hidden = !text;
+  };
+  tick(); setInterval(tick, 30000);
+
+  console.log("%c Version History ", "font:700 20px Quicksand,system-ui,sans-serif;background:#4D74FF;color:#fff;padding:6px 10px;border-radius:8px");
+  console.log(`Inspecting the spacing? So did we. Many, many times.\nNo trackers here, so there’s nothing else to find. Except, maybe, ${MOD}Z.`);
+})();
+</script>
+</body>
+</html>

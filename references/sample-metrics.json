@@ -1,0 +1,315 @@
+{
+ "_about": "A made-up designer, used by `run.py build --sample` and the template preview. Not anyone's real data.",
+ "year": 2026,
+ "prompts": 3120,
+ "prompts_text": 3100,
+ "sessions": 210,
+ "hours": 286,
+ "active_days": 151,
+ "first_day": "2026-03-02",
+ "last_day": "2026-12-05",
+ "streak": 19,
+ "by_month": {
+  "1": 0,
+  "2": 0,
+  "3": 60,
+  "4": 110,
+  "5": 140,
+  "6": 180,
+  "7": 220,
+  "8": 260,
+  "9": 390,
+  "10": 520,
+  "11": 740,
+  "12": 500
+ },
+ "by_hour": [
+  4,
+  2,
+  1,
+  0,
+  0,
+  0,
+  1,
+  6,
+  40,
+  120,
+  210,
+  260,
+  180,
+  170,
+  220,
+  240,
+  200,
+  150,
+  90,
+  70,
+  60,
+  40,
+  22,
+  10
+ ],
+ "peak_hour": 11,
+ "peak_weekday": "Tuesday",
+ "late_prompts": 7,
+ "please": 214,
+ "thanks": 31,
+ "just": 402,
+ "habit": {"word": "a little", "n": 640, "next": "just", "next_n": 402, "prompts": 3100, "also": "a bit"},
+ "spacing_prompts": 188,
+ "pushbacks": 96,
+ "agree": 140,
+ "still": 22,
+ "images": 860,
+ "prompts_with_images": 640,
+ "words_typed": 61000,
+ "skills_built": 3,
+ "agent_files": 4,
+ "subagents": 120,
+ "peak_parallel": 5,
+ "commits": 312,
+ "repos": 6,
+ "lines_added": 38214,
+ "lines_deleted": 9120,
+ "commits_by_month": [
+  0,
+  0,
+  4,
+  10,
+  14,
+  18,
+  22,
+  30,
+  40,
+  58,
+  72,
+  44
+ ],
+ "commit_words": {
+  "fix": 88,
+  "polish": 41
+ },
+ "color": {
+  "hex": "#6C5CE7",
+  "uses": 214
+ },
+ "busiest_day": {
+  "date": "2026-10-14",
+  "prompts": 168,
+  "weekday": "Wednesday"
+ },
+ "tools": [
+  {
+   "name": "Claude Code",
+   "prompts": 1900
+  },
+  {
+   "name": "Cursor",
+   "prompts": 760
+  },
+  {
+   "name": "Codex",
+   "prompts": 300
+  },
+  {
+   "name": "Cowork",
+   "prompts": 160
+  }
+ ],
+ "models": [
+  {
+   "name": "Opus 5.5",
+   "sessions": 120
+  },
+  {
+   "name": "Sonnet 5.5",
+   "sessions": 60
+  }
+ ],
+ "top_words": [
+  {
+   "word": "just",
+   "n": 402
+  },
+  {
+   "word": "spacing",
+   "n": 120
+  },
+  {
+   "word": "cleaner",
+   "n": 90
+  },
+  {
+   "word": "align",
+   "n": 70
+  }
+ ],
+ "connectors": [
+  {
+   "name": "Figma",
+   "calls": 140
+  }
+ ],
+ "screenshots": 980,
+ "finals": 17,
+ "finals_extra": 5,
+ "fonts_added": 3,
+ "then_now": {
+  "then": {
+   "month": 3,
+   "prompts": 60,
+   "tools": 1,
+   "main": "Cursor",
+   "images": 8,
+   "subagents": 0
+  },
+  "now": {
+   "month": 11,
+   "prompts": 740,
+   "tools": 3,
+   "main": "Claude Code",
+   "images": 210,
+   "subagents": 44
+  }
+ },
+ "discoveries": [
+  {
+   "id": "emoji",
+   "score": 1.1,
+   "facts": {
+    "emoji": "🔥",
+    "n": 148
+   },
+   "overlaps": []
+  },
+  {
+   "id": "modelswitch",
+   "score": 0.62,
+   "facts": {
+    "month": "October",
+    "old": "Sonnet 4.6",
+    "new": "Opus 5.5",
+    "months": 5
+   },
+   "overlaps": []
+  }
+ ],
+ "topics": [
+  {
+   "key": "layout",
+   "name": "Layout",
+   "prompts": 240,
+   "share": 7.7
+  },
+  {
+   "key": "motion",
+   "name": "Motion",
+   "prompts": 205,
+   "share": 6.6
+  },
+  {
+   "key": "spacing",
+   "name": "Spacing",
+   "prompts": 188,
+   "share": 6.1
+  },
+  {
+   "key": "type",
+   "name": "Typography",
+   "prompts": 150,
+   "share": 4.8
+  },
+  {
+   "key": "colour",
+   "name": "Colour",
+   "prompts": 130,
+   "share": 4.2
+  },
+  {
+   "key": "icons",
+   "name": "Icons",
+   "prompts": 96,
+   "share": 3.1
+  },
+  {
+   "key": "corners",
+   "name": "Corners & shadows",
+   "prompts": 70,
+   "share": 2.3
+  },
+  {
+   "key": "system",
+   "name": "Components",
+   "prompts": 60,
+   "share": 1.9
+  },
+  {
+   "key": "copy",
+   "name": "Copy",
+   "prompts": 44,
+   "share": 1.4
+  },
+  {
+   "key": "responsive",
+   "name": "Responsive",
+   "prompts": 38,
+   "share": 1.2
+  },
+  {
+   "key": "states",
+   "name": "States",
+   "prompts": 22,
+   "share": 0.7
+  },
+  {
+   "key": "a11y",
+   "name": "Accessibility",
+   "prompts": 12,
+   "share": 0.4
+  }
+ ],
+ "motion_prompts": 205,
+ "system_prompts": 41,
+ "px": {
+  "mentions": 236,
+  "total": 3480,
+  "favourite": 8,
+  "favourite_n": 61
+ },
+ "pop": 18,
+ "voice_guess": 31,
+ "prs": 24,
+ "font": {
+  "name": "Inter",
+  "uses": 132
+ },
+ "changelog": {
+  "tools": [
+   [
+    3,
+    "Cursor"
+   ],
+   [
+    5,
+    "Claude Code"
+   ],
+   [
+    8,
+    "Codex"
+   ],
+   [
+    10,
+    "Cowork"
+   ]
+  ],
+  "models": [
+   [
+    10,
+    "Sonnet 4.6",
+    "Opus 5.5"
+   ]
+  ],
+  "subagents_from": 6,
+  "skills_from": 9
+ }
+}

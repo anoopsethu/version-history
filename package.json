@@ -1,0 +1,25 @@
+{
+  "name": "version-history",
+  "version": "0.1.15",
+  "private": true,
+  "description": "Version History: a year-end recap for designers, rendered locally.",
+  "type": "module",
+  "scripts": {
+    "render": "node scripts/render.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.50.0",
+    "ffmpeg-static": "^5.2.0"
+  },
+  "devDependencies": {
+    "@phosphor-icons/core": "^2.1.1"
+  },
+  "homepage": "https://versionhistory.design",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anoopsethu/version-history.git"
+  },
+  "bugs": {
+    "url": "https://github.com/anoopsethu/version-history/issues"
+  }
+}

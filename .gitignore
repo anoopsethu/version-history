@@ -1,0 +1,11 @@
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+# built or downloaded: the scripts make these again
+dist/
+*.tgz
+.wrangler/
+# generated for the site by deploy/make-cards.py (the sample story and the pile's cards)
+landing/sample/
+landing/assets/cards/
