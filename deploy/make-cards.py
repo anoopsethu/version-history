@@ -1,12 +1,15 @@
 """Copies the sample recap onto the landing page: its wide cards, drawn at 3:2 for the landing page only, become the
-pile in the hero (landing/assets/cards/<id>.jpg) and its story becomes landing/sample/index.html ("Watch a sample").
+pile in the hero (landing/assets/cards/<id>-1200.webp and -600.webp, plus a tiny inline preview of each) and its story
+becomes landing/sample/index.html ("Watch a sample"). Needs cwebp (brew install webp).
 Run from version-history/ after changing the template:   python3 deploy/make-cards.py
 Builds the sample with the current template (no video, no ledger), so the cards always match the product.
 The sample page is the product's own story player with these changes for the site: no Share / Save buttons (it isn't
 your year to share), a "Make yours" button back to the landing page (laptops: top right, level with the logo; phones: in
 the controls row), the top logo links home, and on laptops the keyboard hints sit centred under the card.
   python3 deploy/make-cards.py --page   re-applies just those changes to landing/sample/index.html, no rebuild.
-macOS only: it converts the PNGs with sips."""
+Draws the cards with Chrome (Playwright) and encodes them with cwebp."""
+import base64
+import hashlib
 import pathlib
 import re
 import shutil
@@ -18,6 +21,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 LANDING = ROOT / "landing"
 CARDS = LANDING / "assets" / "cards"
 SAMPLE = LANDING / "sample" / "index.html"
+PREVIEWS = {}   # card id -> its tiny preview, base64 WebP
 
 SPARK = '<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128 16Q141 115 240 128Q141 141 128 240Q115 141 16 128Q115 115 128 16Z"/></svg>'
 MAKE = f'<!--vh-site--><a class="mk" href="../"><span class="ic">{SPARK}</span><b>Make yours</b></a><!--/vh-site-->'
@@ -92,21 +96,44 @@ with tempfile.TemporaryDirectory() as tmp:
     tall.mkdir()
     story = out / "Version-History-2026.html"
     subprocess.run(["node", str(ROOT / "deploy" / "render-tall.mjs"), str(story), str(tall), *cards], check=True)
+    # each card as WebP twice: 1200 wide for sharp screens, 600 for ordinary ones (a fifth of the bytes), plus a
+    # 36px preview that goes inline in the page, so the pile shows its colours before any card arrives
     for png in sorted(tall.glob("*.png")):
-        subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "78", "-Z", "1200",
-                        str(png), "--out", str(CARDS / f"{png.stem}.jpg")], check=True, stdout=subprocess.DEVNULL)
+        for w, q in ((1200, 78), (600, 76)):
+            subprocess.run(["cwebp", "-quiet", "-q", str(q), "-resize", str(w), "0", "-metadata", "none",
+                            str(png), "-o", str(CARDS / f"{png.stem}-{w}.webp")], check=True)
+        prev = pathlib.Path(tmp) / f"{png.stem}-preview.webp"
+        subprocess.run(["cwebp", "-quiet", "-q", "40", "-resize", "36", "0", "-metadata", "none", str(png), "-o", str(prev)], check=True)
+        PREVIEWS[png.stem] = base64.b64encode(prev.read_bytes()).decode()
     (LANDING / "sample").mkdir(exist_ok=True)
     shutil.copy(story, SAMPLE)
     site_page(SAMPLE)
 
-# the cards are served as immutable for a year (landing/_headers), so the page asks for them by a tag made from their
-# contents: new cards get a new address and every browser fetches them; unchanged cards keep theirs
-import hashlib
-tag = hashlib.sha256(b"".join(p.read_bytes() for p in sorted(CARDS.glob("*.jpg")))).hexdigest()[:8]
+# the pile's markup in landing/index.html, rewritten in place (the order of the cards is kept as it is there):
+# - the cards are served as immutable for a year (landing/_headers), so each address carries a tag made from the
+#   files' contents: new cards get new addresses and every browser fetches them; unchanged cards keep theirs
+# - each card offers both sizes (the browser picks by screen) and carries its preview as its background
+# - the top card is preloaded from the <head>, on laptops only (phones show the pill tower and fetch no cards)
+tag = hashlib.sha256(b"".join(p.read_bytes() for p in sorted(CARDS.glob("*.webp")))).hexdigest()[:8]
+SIZES = "(min-width:900px) 40vw, 1px"   # the pile is about 40% of the window wide on laptops; hidden below that
+url = lambda cid, w: f"assets/cards/{cid}-{w}.webp?v={tag}"
+srcset = lambda cid: f"{url(cid, 600)} 600w, {url(cid, 1200)} 1200w"
 page = LANDING / "index.html"
-html, n = re.subn(r'(data-src="assets/cards/[a-z-]+\.jpg)(\?v=[^"]*)?"', rf'\1?v={tag}"', page.read_text(encoding="utf-8"))
+html = page.read_text(encoding="utf-8")
+order = []
+def card_tag(m):
+    cid = m.group(1)
+    order.append(cid)
+    return (f'<img data-src="{url(cid, 1200)}" data-srcset="{srcset(cid)}" sizes="{SIZES}" '
+            f'style="background-image:url(data:image/webp;base64,{PREVIEWS[cid]})" alt="" draggable="false" decoding="async">')
+html, n = re.subn(r'<img data-src="assets/cards/([a-z-]+?)(?:-1200)?\.(?:jpg|webp)[^"]*"[^>]*>', card_tag, html)
+assert n == len(PREVIEWS) == 15, f"expected 15 cards in the pile, found {n} tags and {len(PREVIEWS)} cards"
+preload = (f'<link rel="preload" as="image" href="{url(order[0], 1200)}" imagesrcset="{srcset(order[0])}" imagesizes="{SIZES}" '
+           f'media="(min-width:900px)" fetchpriority="high" data-pile>')
+html = re.sub(r'<link rel="preload" as="image"[^>]*data-pile>\n?', "", html).replace("</head>", preload + "\n</head>", 1)
 page.write_text(html, encoding="utf-8")
-print(f"card addresses in landing/index.html tagged ?v={tag} ({n} cards)")
+print(f"pile in landing/index.html: {n} cards tagged ?v={tag}, top card ({order[0]}) preloaded")
 
-size = sum(p.stat().st_size for p in CARDS.glob("*.jpg"))
-print(f"{len(list(CARDS.glob('*.jpg')))} cards ({size // 1024} KB) in {CARDS.relative_to(ROOT)}, sample story in landing/sample/")
+big = sum(p.stat().st_size for p in CARDS.glob("*-1200.webp")) // 1024
+small = sum(p.stat().st_size for p in CARDS.glob("*-600.webp")) // 1024
+print(f"{n} cards in {CARDS.relative_to(ROOT)}: {big} KB at 1200 wide, {small} KB at 600; sample story in landing/sample/")
