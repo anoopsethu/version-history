@@ -61,6 +61,8 @@ def main() -> None:
         "description": "Your year of designing with AI, packed into fun story cards. Installs the Version History skill for any AI coding agent, made on your own computer.",
         "keywords": ["design", "designers", "year-in-review", "wrapped", "agent-skill", "claude-code", "codex", "cursor", "copilot", "gemini-cli"],
         "homepage": "https://versionhistory.design",
+        "repository": skill_pkg.get("repository"),      # npm's page links to the source
+        "bugs": skill_pkg.get("bugs"),
         "license": "MIT",
         "type": "module",
         "bin": {"version-history": "bin/install.mjs"},
