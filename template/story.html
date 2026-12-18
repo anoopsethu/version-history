@@ -1272,14 +1272,16 @@ function setupPlayer() {
     catch (e) { const ta = Object.assign(document.createElement("textarea"), {value: s}); ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; }
   };
   const saveVideo = id => { const b = blobOf(id); saveBlob(b, NAMES[id]); toast(`Video saved. Your whole year in ${(b.size / 1048576).toFixed(1)} MB, lighter than most Figma files.`); };
-  // Motion: remembered like Sound; with nothing saved yet, it follows the computer's reduced-motion setting
-  if (MODE === "player") try { const m = localStorage.getItem("vh-motion"); STILL = m ? m === "off" : matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}   // stills and the video always animate
+  // Motion: every recap starts animated, unless the computer asks for reduced motion. The button changes only this
+  // viewing: it isn't remembered, since every local recap file shares one storage, and an "off" pressed once would
+  // follow the person into every recap after it. (Older versions saved "vh-motion"; it's ignored now.)
+  if (MODE === "player") try { STILL = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}   // stills and the video always animate
   const showMotion = () => { document.body.classList.toggle("still", STILL);
     const b = document.querySelector('[data-act="motion"]'); if (!b) return;
     if (!b._noTitle) b.title = STILL ? "Turn animations on (A)" : "Turn animations off (A)"; b.setAttribute("aria-label", "Animations off"); b.setAttribute("aria-pressed", String(STILL));   // a toggle: its name stays, pressed says the state
     const l = b.querySelector(".rm"); if (l) l.textContent = STILL ? "Still" : "Motion"; };
   const ACT = {
-    motion: () => { STILL = !STILL; try { localStorage.setItem("vh-motion", STILL ? "off" : "on"); } catch (e) {}
+    motion: () => { STILL = !STILL;
       frames.forEach(f => { f._still = false; f.classList.remove("cut"); f.style.visibility = "hidden"; }); showMotion();
       toast(STILL ? "Animations off. One card at a time." : "Animations back on."); },
     video: () => has("vh-video-wide") && has("vh-video") ? videoMenu.toggle() : saveVideo(has("vh-video") ? "vh-video" : "vh-video-wide"),
@@ -1943,8 +1945,9 @@ Promise.all([[FONT.num, FONT.numFamily || FONT.family], [FONT.cap, FONT.family],
     // the player: show the story only once the logo has stacked up whole, and at a moment when it is whole
     // the front card's own cycle: it lands at 37% (the V with it), has settled by 43% and leaves at 80%
     const v3 = ld.querySelector(".v3"), anim = v3 && v3.getAnimations && v3.getAnimations()[0];
-    const phase = () => !anim || anim.playState !== "running" ? 1 : (anim.currentTime % 2200) / 2200;
-    const html = document.documentElement, whole = () => { const ph = phase(); return ph >= .43 && ph <= .78; };
+    const phase = () => (anim.currentTime % 2200) / 2200;
+    // no animation running (reduced motion turns the loader's off): the logo is already whole, so don't wait for it
+    const html = document.documentElement, whole = () => { if (!anim || anim.playState !== "running") return true; const ph = phase(); return ph >= .43 && ph <= .78; };
     const go = () => {   // (the glow behind the story blooms on its own, on the loader's clock: see #amb)
       if (performance.now() - T0 < 900 || !whole()) return requestAnimationFrame(go);
       html.classList.add("vh-ready"); setTimeout(() => ld.remove(), 400); window.VH_READY = true;
