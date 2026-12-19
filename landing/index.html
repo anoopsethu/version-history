@@ -523,24 +523,32 @@ footer{display:none}
       im.srcset = im.dataset.srcset; im.src = im.dataset.src; delete im.dataset.src; delete im.dataset.srcset;
     }
   });
-  // a soft pop as a card leaves the pile (nothing as it settles): made in the browser, and only ever on a tap or a key
+  // a soft pop as a card leaves the pile (nothing as it settles), made in the browser. Browsers allow no sound until the
+  // visitor has clicked or pressed a key somewhere on the page, so the first one, wherever it lands, switches it on.
   let actx = null;
-  const popSound = () => {
+  const audio = () => {
+    if (!actx) {
+      try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (e) {}   // don't cut into the visitor's music
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (actx.state !== "running") actx.resume().catch(() => {});
+    return actx;
+  };
+  const unlock = () => { if (wide.matches) try { audio(); } catch (e) {} };
+  addEventListener("pointerdown", unlock, true); addEventListener("keydown", unlock, true);
+  const popSound = auto => {
     try {
-      if (!actx) {
-        try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (e) {}   // don't cut into the visitor's music
-        actx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (actx.state === "suspended") actx.resume();
-      const t = actx.currentTime + .005, o = actx.createOscillator(), g = actx.createGain();
+      if (auto && (!actx || actx.state !== "running")) return;   // still locked: skip it, or the missed pops would all play at once later
+      const c = audio(), t = c.currentTime + .005, o = c.createOscillator(), g = c.createGain();
       o.frequency.setValueAtTime(560, t); o.frequency.exponentialRampToValueAtTime(950, t + .13);
       g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + .13);
-      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .15);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + .15);
     } catch (e) {}
   };
-  const next = () => {
+  const next = auto => {
     if (busy) return;
-    popSound();
+    popSound(auto);
+    if (!auto) wait(EVERY);   // a tap starts the wait again
     const front = imgs[top];
     if (still.matches) { top = (top + 1) % n; place(); return; }
     busy = true; front.style.transition = "none"; pile.classList.remove("hover");
@@ -554,7 +562,16 @@ footer{display:none}
     setTimeout(() => { top = (top + 1) % n; place(); }, DUR * OUT);   // at the far point: drop it to the bottom, the rest move up
     tuck.finished.then(() => { front.style.transition = ""; busy = false; });
   };
-  pile.addEventListener("click", next);
+  pile.addEventListener("click", () => next());
+  // left alone, the pile shuffles itself. It holds still while someone points at it or has it focused from the keyboard,
+  // in a background tab, with reduced motion, on phones (no pile there), and until the next card's picture has arrived.
+  const FIRST = 2500, EVERY = 4000;
+  let timer = 0;
+  const ready = im => !im.dataset.src && im.complete && im.naturalWidth > 1;
+  const free = () => wide.matches && !still.matches && !document.hidden && !pile.matches(":hover,:focus-visible") && ready(imgs[(top + 1) % n]);
+  const wait = ms => { clearTimeout(timer); timer = setTimeout(() => { if (free()) next(true); wait(EVERY); }, ms); };
+  pile.addEventListener("pointerleave", () => wait(EVERY / 2));
+  if (document.readyState === "complete") wait(FIRST); else addEventListener("load", () => wait(FIRST), { once: true });
   // hover tilt + shine: mouse pointers only, never with reduced motion, never mid-tuck
   const gloss = document.createElement("div"); gloss.className = "gloss"; gloss.setAttribute("aria-hidden", "true"); pile.append(gloss);
   const mouse = matchMedia("(hover:hover) and (pointer:fine)");
