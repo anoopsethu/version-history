@@ -6,7 +6,7 @@ import { chromium } from "../node_modules/playwright-core/index.mjs";
 const URL = process.env.OG_URL || "http://localhost:8792/";
 const OUT = new globalThis.URL("../landing/og.png", import.meta.url).pathname;
 const CSS = `
-  .what,.get,.clock,footer,main>.sample{display:none!important}
+  .what,.get,.clock,.me,footer,main>.sample{display:none!important}
   /* two halves, each centred on the image's middle line; the title block set in from the left, the card pile on the right */
   main{min-height:630px;max-width:none;padding:0 40px 0 100px;grid-template-columns:minmax(0,1fr) 560px;grid-template-rows:1fr auto auto 1fr;column-gap:16px}
   .mark{grid-row:2;position:static;width:80px;margin:0 0 30px}
