@@ -1,6 +1,6 @@
 {
   "name": "version-history",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "private": true,
   "description": "Version History: a year-end recap for designers, rendered locally.",
   "type": "module",

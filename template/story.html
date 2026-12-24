@@ -994,10 +994,11 @@ function BGFX(c, pal, n = 0, cv = null) {
   if (BG_STYLE === "shapes") return `<div class="bgfx bg-shapes"></div>`;
   return "";
 }
-// the videos' closing card: the cover's look, the logo, and where to make yours (the frame a reshared video ends on)
+// the videos' closing card: the cover's look, the logo, and where to make yours (the frame a reshared video ends on).
+// It's quiet: the address rises in like the line above it, and the logo lands without its stamp (data-quiet).
 const OUTRO = (n, land) => { const cv = COVERS[Q.get("cover") || deck.cover || "cobalt"] || COVERS.cobalt;
   return `<div class="card ${land ? "lcard " : ""}outro" data-id="outro" style="--bg:${cv.bg};--disc:${cv.disc};--fg:${cv.fg};--lg-back:${cv.logo[0]};--lg-mid:${cv.logo[1]};--lg-front:${cv.logo[2]}">${BGFX(cards.find(k => k.kind === "cover") || {kind: "cover"}, "cover", n, cv)}
-    <div class="o-in"><div class="o-lg" data-a="art" data-t=".05">${LOGO}</div><p class="o-mk" data-a="rise" data-t=".3">Make yours</p><p class="o-url" data-a="art" data-t=".6">${SITE}</p></div></div>`; };
+    <div class="o-in"><div class="o-lg" data-a="art" data-quiet data-t=".05">${LOGO}</div><p class="o-mk" data-a="rise" data-t=".3">Make yours</p><p class="o-url" data-a="glide" data-t=".55" data-d="1.1">${SITE}</p></div></div>`; };
 const TILTS = [-5, 4, -3, 6, -6, 3, -4, 5];
 function frameLand(c, pal, n) {
   const kind = c.kind || "stat", cls = kind === "word" ? "stat" : kind;
@@ -1059,6 +1060,9 @@ function animate(el, t, still) {
     const s = +n.dataset.t || 0, d = +n.dataset.d || .95, p = clamp((t - s) / d), e = out4(p);
     switch (n.dataset.a) {
       case "rise": n.style.opacity = e; n.style.translate = p >= 1 ? "" : `0 ${(1 - e) * 46}px`; break;
+      case "glide": {   // a rise for a solid shape: opaque early, so its colour never turns muddy over the background, then a long ease to rest
+        n.style.opacity = String(inout(clamp((t - s) / .3))); n.style.translate = p >= 1 ? "" : `0 ${((1 - e) * 60).toFixed(2)}px`; break;
+      }
       case "fade": n.style.opacity = e; n.style.translate = ""; break;   // clear the exit drift when a card is shown again
       case "pop": {   // logo, year pill, badges: grow in with a little overshoot
         const b = back(p);
@@ -1701,7 +1705,7 @@ function events() {
   const ev = [];
   frames.forEach((f, i) => {
     const sg = segs[i]; if (!sg) return;
-    f.querySelectorAll('[data-a="art"]').forEach(n => ev.push({t: sg.arrive - LEAD + (+n.dataset.t || 0) + HIT, type: "stick"}));
+    f.querySelectorAll('[data-a="art"]:not([data-quiet])').forEach(n => ev.push({t: sg.arrive - LEAD + (+n.dataset.t || 0) + HIT, type: "stick"}));
     f.querySelectorAll('[data-a="pop"], [data-a="bubble"]').forEach(n => ev.push({t: sg.arrive - LEAD + (+n.dataset.t || 0) + .12, type: "pop"}));
     if (i > 0) ev.push({t: sg.open, type: "whoosh"});
   });
