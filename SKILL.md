@@ -47,6 +47,7 @@ run outside it.
    python3 scripts/run.py build
    ```
    Useful options: `--name <first name>`, `--anonymous`, `--hide id,id`, `--year 2026`, `--out <folder>`.
+   In January the build recaps the year that just ended, so leave `--year` out unless the person asks for another year.
    It takes 2–3 minutes (the video is most of it). Run it in the background if your tool times out
    sooner, but never add `--no-video` to save time: the video carries the sound and the story's
    Save video button, so skip it only when the person asks for no video. If the build says the video

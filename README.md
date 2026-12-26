@@ -21,7 +21,7 @@ Chromium); the video's ffmpeg comes with the renderer (`ffmpeg-static`). Mac and
 ## Use
 
 ```bash
-python3 scripts/run.py build                 # this year, into ~/Version History/<year>
+python3 scripts/run.py build                 # this year (in January, last year), into ~/Version History/<year>
 python3 scripts/run.py build --no-video      # faster
 python3 scripts/run.py build --hide manners,just
 python3 scripts/run.py build --sample        # the sample deck, no personal data
