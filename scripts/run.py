@@ -5,7 +5,7 @@
   python3 scripts/run.py build [options]        collect → count → build the deck → check names → render
 
 Build options:
-  --year 2026            the year to recap (default: this year)
+  --year 2026            the year to recap (default: this year; in January, the year that just ended)
   --out DIR              where the files go (default: ~/Version History/<year>)
   --name NAME            the name on the cards (default: first name of this Mac's account)
   --anonymous            put "You" instead of a name
@@ -401,11 +401,16 @@ def doctor(_args):
     row("Claude Code keeps sessions for", True, f"{days} days" + ("  (raise cleanupPeriodDays so next year's recap covers more)" if days < 120 else ""))
 
 
+def default_year(today: dt.date) -> int:
+    """This year, except in January: the new year has nothing to look back on yet, so it's the year that just ended."""
+    return today.year - 1 if today.month == 1 else today.year
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="version-history", description="A year-end recap for designers, made locally.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
-    b.add_argument("--year", type=int, default=dt.date.today().year)
+    b.add_argument("--year", type=int, default=default_year(dt.date.today()))
     b.add_argument("--out")
     b.add_argument("--name")
     b.add_argument("--anonymous", action="store_true")
